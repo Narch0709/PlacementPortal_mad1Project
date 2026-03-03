@@ -1,0 +1,67 @@
+{% extends "layout.html" %}
+{% block content %}
+<div class="mb-4">
+    <h2 class="fw-bold text-dark">Approval Queue</h2>
+    <p class="text-muted">Review company registrations and job postings.</p>
+</div>
+
+<div class="card border-0 shadow-sm mb-4">
+    <div class="card-header bg-white fw-bold border-0 pt-3">Company Registrations</div>
+    <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0">
+            <thead class="table-light">
+                <tr>
+                    <th class="ps-4">Company Name</th>
+                    <th>Username</th>
+                    <th class="text-end pe-4">Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for company in pending_list %}
+                <tr>
+                    <td class="ps-4">
+                        <div class="fw-bold text-primary">
+                            {{ company.company_profile.company_name if company.company_profile else 'New Company' }}
+                        </div>
+                    </td>
+                    <td><code>{{ company.username }}</code></td>
+                    <td class="text-end pe-4">
+                        <a href="{{ url_for('admin.approve_company', user_id=company.id) }}" class="btn btn-sm btn-success rounded-pill px-3">Approve</a>
+                    </td>
+                </tr>
+                {% else %}
+                <tr><td colspan="3" class="text-center py-4 text-muted">No pending company registrations.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<div class="card border-0 shadow-sm">
+    <div class="card-header bg-white fw-bold border-0 pt-3">Drive Approvals</div>
+    <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0">
+            <thead class="table-light">
+                <tr>
+                    <th class="ps-4">Position</th>
+                    <th>Company</th>
+                    <th class="text-end pe-4">Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for drive in pending_drives %}
+                <tr>
+                    <td class="ps-4 fw-bold">{{ drive.job_title }}</td>
+                    <td>{{ drive.recruiter.company_profile.company_name if drive.recruiter.company_profile else drive.recruiter.username }}</td>
+                    <td class="text-end pe-4">
+                        <a href="{{ url_for('admin.approve_drive', drive_id=drive.id) }}" class="btn btn-sm btn-primary rounded-pill px-3">Verify Drive</a>
+                    </td>
+                </tr>
+                {% else %}
+                <tr><td colspan="3" class="text-center py-4 text-muted">No drives awaiting verification.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

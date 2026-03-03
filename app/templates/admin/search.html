@@ -1,0 +1,69 @@
+{% extends "layout.html" %}
+{% block content %}
+<div class="mb-4">
+    <h2 class="fw-bold text-dark">User Directory</h2>
+    <p class="text-muted">Search for students or companies and manage account status.</p>
+</div>
+
+<div class="card border-0 shadow-sm p-4 mb-4">
+    <form method="POST" class="row g-3">
+        <div class="col-md-9">
+            <input type="text" name="query" class="form-control bg-light border-0 p-3" placeholder="Search by name or username..." value="{{ query }}">
+        </div>
+        <div class="col-md-3">
+            <button type="submit" class="btn btn-primary w-100 p-3 fw-bold rounded-3">Search</button>
+        </div>
+    </form>
+</div>
+
+{% if results %}
+<div class="card border-0 shadow-sm">
+    <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0">
+            <thead class="table-light">
+                <tr>
+                    <th class="ps-4">Identification</th>
+                    <th>Role</th>
+                    <th>Status</th>
+                    <th class="text-end pe-4">Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for user in results %}
+                <tr>
+                    <td class="ps-4">
+                        <div class="fw-bold">
+                            {% if user.role == "Student" %}
+                                {{ user.student_profile.full_name if user.student_profile else "Profile Incomplete" }}
+                            {% elif user.role == "Company" %}
+                                {{ user.company_profile.company_name if user.company_profile else "Profile Incomplete" }}
+                            {% else %}
+                                {{ user.username }} (Admin)
+                            {% endif %}
+                        </div>
+                        <small class="text-muted">Username: {{ user.username }}</small>
+                    </td>
+                    <td>
+                        <span class="badge bg-light text-dark border">{{ user.role }}</span>
+                    </td>
+                    <td>
+                        {% if user.is_blacklisted %}
+                            <span class="badge bg-danger">Blacklisted</span>
+                        {% else %}
+                            <span class="badge bg-success">Active</span>
+                        {% endif %}
+                    </td>
+                    <td class="text-end pe-4">
+                        <a href="{{ url_for('admin.blacklist', user_id=user.id) }}" 
+                           class="btn btn-sm {% if user.is_blacklisted %}btn-outline-success{% else %}btn-outline-danger{% endif %} rounded-pill px-3">
+                            {% if user.is_blacklisted %}Activate{% else %}Blacklist{% endif %}
+                        </a>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endif %}
+{% endblock %}

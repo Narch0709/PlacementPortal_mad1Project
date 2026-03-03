@@ -1,0 +1,101 @@
+{% extends "layout.html" %}
+{% block content %}
+<div class="mb-4">
+    <h2 class="fw-bold text-dark">Placement Cell Overview</h2>
+    <p class="text-muted">Review registrations and job postings.</p>
+</div>
+
+<div class="row mb-4 g-3">
+    <div class="col-md-3">
+        <div class="card border-0 shadow-sm bg-primary text-white p-3">
+            <small class="text-uppercase fw-bold opacity-75">Students</small>
+            <h2 class="mb-0">{{ stats.students }}</h2>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card border-0 shadow-sm bg-success text-white p-3">
+            <small class="text-uppercase fw-bold opacity-75">Companies</small>
+            <h2 class="mb-0">{{ stats.companies }}</h2>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card border-0 shadow-sm bg-info text-white p-3">
+            <small class="text-uppercase fw-bold opacity-75">Active Drives</small>
+            <h2 class="mb-0">{{ stats.drives }}</h2>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card border-0 shadow-sm bg-warning text-dark p-3">
+            <small class="text-uppercase fw-bold opacity-75">Total Apps</small>
+            <h2 class="mb-0">{{ stats.applications }}</h2>
+        </div>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-md-5 mb-4">
+        <div class="card border-0 shadow-sm h-100">
+            <div class="card-header bg-white fw-bold border-0 pt-3">New Company Requests</div>
+            <div class="card-body">
+                {% for co in pending_companies %}
+                <div class="d-flex justify-content-between align-items-center mb-3 p-3 bg-light rounded border-start border-success border-4">
+                    <span class="fw-bold">{{ co.company_profile.company_name if co.company_profile else co.username }}</span>
+                    <a href="{{ url_for('admin.approve_company', user_id=co.id) }}" class="btn btn-sm btn-success rounded-pill px-3">Approve</a>
+                </div>
+                {% else %}
+                <div class="text-center py-4">
+                    <i class="fas fa-check-circle text-success mb-2"></i>
+                    <p class="text-muted small mb-0">No pending companies.</p>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-7 mb-4">
+        <div class="card border-0 shadow-sm h-100">
+            <div class="card-header bg-white fw-bold border-0 pt-3">Drive Approvals</div>
+            <div class="card-body">
+                {% for drive in pending_drives %}
+                <div class="d-flex justify-content-between align-items-center mb-3 p-3 bg-light rounded border-start border-primary border-4">
+                    <div>
+                        <div class="fw-bold text-dark">{{ drive.job_title }}</div>
+                        <small class="text-muted">By: {{ drive.recruiter.company_profile.company_name if drive.recruiter.company_profile else drive.recruiter.username }}</small>
+                    </div>
+                    <div class="btn-group">
+                        <button class="btn btn-sm btn-outline-primary" data-bs-toggle="modal" data-bs-target="#m{{ drive.id }}">View</button>
+                        <a href="{{ url_for('admin.approve_drive', drive_id=drive.id) }}" class="btn btn-sm btn-primary">Approve</a>
+                    </div>
+                </div>
+
+                <div class="modal fade" id="m{{ drive.id }}" tabindex="-1" aria-hidden="true">
+                    <div class="modal-dialog modal-dialog-centered">
+                        <div class="modal-content border-0">
+                            <div class="modal-header bg-dark text-white border-0">
+                                <h5 class="modal-title">{{ drive.job_title }} Details</h5>
+                                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                            </div>
+                            <div class="modal-body p-4">
+                                <label class="fw-bold small text-primary text-uppercase">Description</label>
+                                <p>{{ drive.description }}</p>
+                                <hr>
+                                <label class="fw-bold small text-primary text-uppercase">Criteria</label>
+                                <p class="mb-0">{{ drive.criteria }}</p>
+                            </div>
+                            <div class="modal-footer border-0">
+                                <a href="{{ url_for('admin.approve_drive', drive_id=drive.id) }}" class="btn btn-success w-100 py-2">Verify & Approve Drive</a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                {% else %}
+                <div class="text-center py-4">
+                    <i class="fas fa-clipboard-check text-primary mb-2"></i>
+                    <p class="text-muted small mb-0">No drives awaiting verification.</p>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

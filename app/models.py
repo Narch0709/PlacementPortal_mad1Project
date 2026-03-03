@@ -42,6 +42,7 @@ class StudentProfile(db.Model):
     __tablename__ = "student_details"
     id = db.Column(db.Integer, primary_key=True)
     user_id = db.Column(db.Integer, db.ForeignKey("portal_users.id"), nullable=False)
+    register_number = db.Column(db.String(20), unique=True, nullable=False)
     
     full_name = db.Column(db.String(120))
     department = db.Column(db.String(80))

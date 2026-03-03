@@ -1,0 +1,36 @@
+{% extends "layout.html" %}
+{% block content %}
+<div class="mb-4">
+    <h2 class="fw-bold">Placement History</h2>
+    <p class="text-muted">Comprehensive record of all successful student placements.</p>
+</div>
+
+<div class="card border-0 shadow-sm">
+    <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0">
+            <thead class="table-light">
+                <tr>
+                    <th>Student Name</th>
+                    <th>Company</th>
+                    <th>Package (LPA)</th>
+                    <th>Date</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for record in history %}
+                <tr>
+                    <td>{{ record.student.student_profile.full_name }}</td>
+                    <td>{{ record.drive.company.company_profile.company_name }}</td>
+                    <td><span class="badge bg-success">{{ record.annual_ctc }} LPA</span></td>
+                    <td>{{ record.joining_date.strftime('%d %b, %Y') }}</td>
+                </tr>
+                {% else %}
+                <tr>
+                    <td colspan="4" class="text-center py-4 text-muted">No placement records found.</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

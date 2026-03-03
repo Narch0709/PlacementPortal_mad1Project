@@ -16,52 +16,57 @@ def register():
         password = request.form.get("password", "")
         role = request.form.get("role")
         display_name = request.form.get("display_name", "").strip()
+        
+       
+        register_number = request.form.get("register_number", "").strip()
+        department = request.form.get("department", "")
 
-        if not all([username, password, role, display_name]):
-            flash("All fields are mandatory. Please fill in everything.", "danger")
-            return redirect(url_for("auth.register"))
-
-        if role not in ["Student", "Company"]:
-            flash("Invalid role detected.", "danger")
+        
+        if role == "Student" and not register_number:
+            flash("Register Number is required for students.", "danger")
             return redirect(url_for("auth.register"))
 
         if User.query.filter_by(username=username).first():
-            flash("Username already taken. Try another one.", "warning")
+            flash("Username already taken.", "warning")
             return redirect(url_for("auth.register"))
 
+        
         if role == "Student":
-            approval_status = True
-        else:
-            approval_status = False
+            if StudentProfile.query.filter_by(register_number=register_number).first():
+                flash("Register Number already exists.", "danger")
+                return redirect(url_for("auth.register"))
 
         try:
             new_user = User(
                 username=username,
                 password=generate_password_hash(password),
                 role=role,
-                is_approved=approval_status
+                is_approved=(True if role == "Student" else False)
             )
             db.session.add(new_user)
             db.session.flush() 
 
             if role == "Student":
-                new_profile = StudentProfile(user_id=new_user.id, full_name=display_name)
+                new_profile = StudentProfile(
+                    user_id=new_user.id, 
+                    full_name=display_name,
+                    register_number=register_number,
+                    department=department           
+                )
             else:
-                new_profile = CompanyProfile(user_id=new_user.id, company_name=display_name)
+                new_profile = CompanyProfile(
+                    user_id=new_user.id, 
+                    company_name=display_name
+                )
             
             db.session.add(new_profile)
             db.session.commit()
-
-            if role == "Company":
-                flash("Registration successful! Your account is pending Admin approval.", "info")
-            else:
-                flash("Registration successful! You may log in now.", "success")
-            
+            flash("Registration successful!", "success")
             return redirect(url_for("auth.login"))
 
         except Exception as e:
             db.session.rollback()
-            flash("A system error occurred. Registration rolled back.", "danger")
+            flash(f"Error: {str(e)}", "danger")
             return redirect(url_for("auth.register"))
 
     return render_template("register.html")
