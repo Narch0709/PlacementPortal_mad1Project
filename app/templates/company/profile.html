@@ -1,0 +1,47 @@
+{% extends "layout.html" %}
+{% block content %}
+<div class="container mt-4">
+    <div class="card shadow-sm border-0" style="border-radius: 1rem;">
+        <div class="card-body p-4">
+            <h3 class="fw-bold mb-4">Company Profile</h3>
+            <form method="POST">
+                <div class="row">
+                    <div class="col-md-6 mb-3">
+                        <label class="form-label fw-bold">Company Name</label>
+                        <input type="text" class="form-control bg-light" value="{{ profile.company_name }}" readonly>
+                        <small class="text-muted">Contact Admin to change company name.</small>
+                    </div>
+                    <div class="col-md-6 mb-3">
+                        <label class="form-label fw-bold">Industry Type</label>
+                        <input type="text" name="industry_type" class="form-control" 
+                               value="{{ profile.industry_type or '' }}" placeholder="e.g. Technology">
+                    </div>
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label fw-bold">Corporate Website</label>
+                    <input type="url" name="corporate_website" class="form-control" 
+                           value="{{ profile.corporate_website or '' }}" placeholder="https://www.company.com">
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label fw-bold">HR Contact Email</label>
+                    <input type="email" name="hr_contact_email" class="form-control" 
+                           value="{{ profile.hr_contact_email or '' }}" placeholder="hr@company.com">
+                </div>
+
+                <div class="mb-4">
+                    <label class="form-label fw-bold">Headquarters Address</label>
+                    <textarea name="headquarters" class="form-control" rows="3" 
+                              placeholder="Enter office address...">{{ profile.headquarters or '' }}</textarea>
+                </div>
+
+                <div class="d-flex gap-2">
+                    <button type="submit" class="btn btn-primary px-5 py-2 fw-bold shadow-sm">Save Changes</button>
+                    <a href="{{ url_for('company.dashboard') }}" class="btn btn-light px-4 py-2">Back to Dashboard</a>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}

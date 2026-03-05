@@ -15,7 +15,7 @@
             <form method="POST">
                 <div class="mb-3">
                     <label class="form-label small fw-bold">Register As</label>
-                    <select name="role" id="roleSelect" class="form-select bg-light border-0 p-3" onchange="toggleStudentFields()">
+                    <select name="role" id="roleSelect" class="form-select bg-light border-0 p-3" onchange="toggleFields()">
                         <option value="Student">Student</option>
                         <option value="Company">Company / HR</option>
                     </select>
@@ -35,6 +35,24 @@
                             <option value="Mechanical">Mechanical</option>
                             <option value="Civil">Civil</option>
                             <option value="Information Technology">Information Technology</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div id="companyExtraFields" style="display: none;">
+                    <div class="mb-3">
+                        <label class="form-label small fw-bold">Corporate Website</label>
+                        <input type="url" name="corporate_website" id="corpWeb" class="form-control bg-light border-0 p-3" placeholder="https://www.company.com">
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label small fw-bold">Industry Type</label>
+                        <select name="industry_type" class="form-select bg-light border-0 p-3">
+                            <option value="IT/Software">IT / Software</option>
+                            <option value="Core Engineering">Core Engineering</option>
+                            <option value="Finance/Banking">Finance / Banking</option>
+                            <option value="Manufacturing">Manufacturing</option>
+                            <option value="Consulting">Consulting</option>
                         </select>
                     </div>
                 </div>
@@ -67,26 +85,31 @@
 </div>
 
 <script>
-    function toggleStudentFields() {
+    function toggleFields() {
         const role = document.getElementById('roleSelect').value;
-        const extraFields = document.getElementById('studentExtraFields');
+        const studentFields = document.getElementById('studentExtraFields');
+        const companyFields = document.getElementById('companyExtraFields');
         const nameLabel = document.getElementById('nameLabel');
         const regInput = document.getElementById('regNum');
+        const corpWeb = document.getElementById('corpWeb');
 
         if (role === 'Company') {
-            extraFields.style.display = 'none';
+            studentFields.style.display = 'none';
+            companyFields.style.display = 'block';
             nameLabel.innerText = 'Company Name';
-            // Disable 'required' so Company registration doesn't block
+            
             regInput.required = false; 
+            corpWeb.required = true; // Required so Admin can verify the company
         } else {
-            extraFields.style.display = 'block';
+            studentFields.style.display = 'block';
+            companyFields.style.display = 'none';
             nameLabel.innerText = 'Full Name';
-            // Enable 'required' so students must provide a Register Number
+            
             regInput.required = true;
+            corpWeb.required = false;
         }
     }
 
-    // Initial check on page load
-    window.onload = toggleStudentFields;
+    window.onload = toggleFields;
 </script>
 {% endblock %}

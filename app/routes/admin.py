@@ -1,6 +1,6 @@
 from flask import Blueprint, render_template, redirect, url_for, flash, request, abort
 from flask_login import login_required, current_user
-from app.models import User, Drive, JobApplication, StudentProfile, CompanyProfile, PlacementResult, db
+from app.models import User, Drive, JobApplication, StudentProfile, CompanyProfile, PlacementRecord, db
 from functools import wraps
 from datetime import datetime
 
@@ -48,19 +48,47 @@ def dashboard():
 
 @admin.route("/pending-approvals")
 @login_required
-@admin_required
 def pending_approvals():
+    if current_user.role != "Admin":
+        abort(403)
+        
     
-    pending_list = User.query.filter_by(role='Company', is_approved=False).all()
-    
-    
+    pending_companies = User.query.filter_by(role="Company", is_approved=False).all()
     pending_drives = Drive.query.filter_by(status="Pending").all()
-    
     return render_template(
-        "admin/pending_approvals.html", 
-        pending_list=pending_list, 
-        pending_drives=pending_drives
-    )
+    "admin/pending_approvals.html", 
+    companies=pending_companies, 
+    pending_drives=pending_drives)
+
+@admin.route("/approve-user/<int:user_id>", methods=["POST"])
+@login_required
+def approve_user(user_id):
+    if current_user.role != "Admin":
+        abort(403)
+    
+    user = User.query.get_or_404(user_id)
+    user.is_approved = True
+    db.session.commit()
+    
+    flash(f"Account for {user.username} has been verified and approved.", "success")
+    return redirect(url_for("admin.pending_approvals"))
+
+@admin.route("/reject-user/<int:user_id>", methods=["POST"])
+@login_required
+def reject_user(user_id):
+    if current_user.role != "Admin":
+        abort(403)
+    
+    user = User.query.get_or_404(user_id)
+    
+    
+    if user.company_profile:
+        db.session.delete(user.company_profile)
+    db.session.delete(user)
+    db.session.commit()
+    
+    flash("Registration request rejected and removed.", "warning")
+    return redirect(url_for("admin.pending_approvals"))
 
 
 @admin.route("/reject_company/<int:user_id>")
@@ -84,9 +112,9 @@ def reject_company(user_id):
 @admin_required
 def placement_history():
     
-    history = PlacementResult.query.order_by(PlacementResult.id.desc()).all()
-    return render_template("admin/placement_history.html", history=history)
-
+    history_data = PlacementRecord.query.order_by(PlacementRecord.id.desc()).all()
+    
+    return render_template("admin/placement_history.html", history=history_data)
 
 @admin.route("/approve_company/<int:user_id>")
 @login_required
@@ -161,7 +189,7 @@ def confirm_placement(app_id):
         return redirect(url_for("admin.dashboard"))
 
     
-    new_placement = PlacementResult(
+    new_placement = PlacementRecord(
         student_id=application.student_id,
         drive_id=application.drive_id,
         annual_ctc=7.5, 

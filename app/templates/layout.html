@@ -25,35 +25,25 @@
         <nav class="nav flex-column">
             {% if current_user.is_authenticated %}
                 {% if current_user.role == 'Student' %}
-                    <a class="nav-link" href="{{ url_for('student.dashboard') }}"><i class="fas fa-briefcase me-2"></i>Job Board</a>
-                    <a class="nav-link" href="{{ url_for('student.history') }}"><i class="fas fa-history me-2"></i>My Apps</a>
-                    <a class="nav-link" href="{{ url_for('student.profile') }}"><i class="fas fa-user-circle me-2"></i>Profile</a>
+                    <a class="nav-link {{ 'active' if request.endpoint == 'student.dashboard' }}" href="{{ url_for('student.dashboard') }}"><i class="fas fa-briefcase me-2"></i>Job Board</a>
+                    <a class="nav-link {{ 'active' if request.endpoint == 'student.history' }}" href="{{ url_for('student.history') }}"><i class="fas fa-history me-2"></i>My Apps</a>
+                    <a class="nav-link {{ 'active' if request.endpoint == 'student.profile' }}" href="{{ url_for('student.profile') }}"><i class="fas fa-user-circle me-2"></i>Profile</a>
                 
                 {% elif current_user.role == 'Company' %}
-                    <a class="nav-link" href="{{ url_for('company.dashboard') }}"><i class="fas fa-building me-2"></i>Drives</a>
-                    <a class="nav-link" href="{{ url_for('company.create_drive') }}"><i class="fas fa-plus-circle me-2"></i>Post Job</a>
+                    <a class="nav-link {{ 'active' if request.endpoint == 'company.dashboard' }}" href="{{ url_for('company.dashboard') }}"><i class="fas fa-building me-2"></i>Drives</a>
+                    <a class="nav-link {{ 'active' if request.endpoint == 'company.create_drive' }}" href="{{ url_for('company.create_drive') }}"><i class="fas fa-plus-circle me-2"></i>Post Job</a>
+                    <a class="nav-link {{ 'active' if request.endpoint == 'company.profile' }}" href="{{ url_for('company.profile') }}"><i class="fas fa-user-cog me-2"></i>Profile</a>
                 
                 {% elif current_user.role == 'Admin' %}
-                    <a class="nav-link {{ 'active' if request.endpoint == 'admin.dashboard' }}" href="{{ url_for('admin.dashboard') }}">
-                        <i class="fas fa-chart-line me-2"></i>Overview
-                    </a>
-                    
+                    <a class="nav-link {{ 'active' if request.endpoint == 'admin.dashboard' }}" href="{{ url_for('admin.dashboard') }}"><i class="fas fa-chart-line me-2"></i>Overview</a>
                     <a class="nav-link d-flex justify-content-between align-items-center {{ 'active' if request.endpoint == 'admin.pending_approvals' }}" href="{{ url_for('admin.pending_approvals') }}">
                         <span><i class="fas fa-check-circle me-2"></i>Approvals</span>
                         {% if pending_total > 0 %}
-                            <span class="badge rounded-pill bg-danger shadow-sm">
-                                {{ pending_total }}
-                            </span>
+                            <span class="badge rounded-pill bg-danger shadow-sm">{{ pending_total }}</span>
                         {% endif %}
                     </a>
-                    
-                    <a class="nav-link {{ 'active' if request.endpoint == 'admin.search' }}" href="{{ url_for('admin.search') }}">
-                        <i class="fas fa-users me-2"></i>User Directory
-                    </a>
-                    
-                    <a class="nav-link {{ 'active' if request.endpoint == 'admin.placement_history' }}" href="{{ url_for('admin.placement_history') }}">
-                        <i class="fas fa-award me-2"></i>Placement History
-                    </a>
+                    <a class="nav-link {{ 'active' if request.endpoint == 'admin.search' }}" href="{{ url_for('admin.search') }}"><i class="fas fa-users me-2"></i>User Directory</a>
+                    <a class="nav-link {{ 'active' if request.endpoint == 'admin.placement_history' }}" href="{{ url_for('admin.placement_history') }}"><i class="fas fa-award me-2"></i>Placement History</a>
                 {% endif %}
 
                 <a class="nav-link mt-5 text-danger" href="{{ url_for('auth.logout') }}"><i class="fas fa-sign-out-alt me-2"></i>Logout</a>

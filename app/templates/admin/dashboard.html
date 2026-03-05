@@ -40,7 +40,7 @@
                 {% for co in pending_companies %}
                 <div class="d-flex justify-content-between align-items-center mb-3 p-3 bg-light rounded border-start border-success border-4">
                     <span class="fw-bold">{{ co.company_profile.company_name if co.company_profile else co.username }}</span>
-                    <a href="{{ url_for('admin.approve_company', user_id=co.id) }}" class="btn btn-sm btn-success rounded-pill px-3">Approve</a>
+                    <a href="{{ url_for('admin.approve_user', user_id=co.id) }}" class="btn btn-sm btn-success rounded-pill px-3">Approve</a>
                 </div>
                 {% else %}
                 <div class="text-center py-4">
@@ -61,6 +61,9 @@
                     <div>
                         <div class="fw-bold text-dark">{{ drive.job_title }}</div>
                         <small class="text-muted">By: {{ drive.recruiter.company_profile.company_name if drive.recruiter.company_profile else drive.recruiter.username }}</small>
+                        <div class="badge bg-success-subtle text-success border border-success mt-1">
+                            {{ drive.ctc_package }} LPA
+                        </div>
                     </div>
                     <div class="btn-group">
                         <button class="btn btn-sm btn-outline-primary" data-bs-toggle="modal" data-bs-target="#m{{ drive.id }}">View</button>
@@ -70,17 +73,22 @@
 
                 <div class="modal fade" id="m{{ drive.id }}" tabindex="-1" aria-hidden="true">
                     <div class="modal-dialog modal-dialog-centered">
-                        <div class="modal-content border-0">
+                        <div class="modal-content border-0 shadow-lg">
                             <div class="modal-header bg-dark text-white border-0">
                                 <h5 class="modal-title">{{ drive.job_title }} Details</h5>
                                 <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
                             </div>
                             <div class="modal-body p-4">
+                                <div class="mb-3">
+                                    <label class="fw-bold small text-primary text-uppercase d-block">Salary Package (CTC)</label>
+                                    <h4 class="text-success fw-bold">₹ {{ drive.ctc_package }} LPA</h4>
+                                </div>
+                                <hr>
                                 <label class="fw-bold small text-primary text-uppercase">Description</label>
-                                <p>{{ drive.description }}</p>
+                                <p class="text-secondary small">{{ drive.description }}</p>
                                 <hr>
                                 <label class="fw-bold small text-primary text-uppercase">Criteria</label>
-                                <p class="mb-0">{{ drive.criteria }}</p>
+                                <p class="mb-0 text-secondary small">{{ drive.criteria }}</p>
                             </div>
                             <div class="modal-footer border-0">
                                 <a href="{{ url_for('admin.approve_drive', drive_id=drive.id) }}" class="btn btn-success w-100 py-2">Verify & Approve Drive</a>

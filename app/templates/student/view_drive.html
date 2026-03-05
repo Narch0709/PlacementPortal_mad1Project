@@ -1,0 +1,70 @@
+{% for drive in drives %}
+<div class="col-md-6 col-lg-4 mb-4">
+    <div class="card stat-card h-100 border-0 shadow-sm">
+        <div class="card-body">
+            <div class="d-flex justify-content-between align-items-start mb-2">
+                <div>
+                    <span class="badge bg-info-subtle text-info mb-2">
+                        {{ drive.recruiter.company_profile.company_name if drive.recruiter.company_profile else drive.recruiter.username }}
+                    </span>
+                    <h5 class="card-title fw-bold text-primary mb-0">{{ drive.job_title }}</h5>
+                </div>
+                <span class="badge bg-success text-white rounded-pill">
+                    {{ drive.ctc_package }} LPA
+                </span>
+            </div>
+            
+            <p class="text-muted small mb-3">{{ drive.description[:100] }}...</p>
+            
+            <div class="mb-3">
+                <h6 class="small fw-bold text-dark mb-1">Eligibility:</h6>
+                <p class="small text-secondary mb-0">{{ drive.criteria }}</p>
+            </div>
+            
+            <div class="d-grid gap-2">
+                <button type="button" class="btn btn-outline-primary btn-sm rounded-pill" data-bs-toggle="modal" data-bs-target="#viewModal{{ drive.id }}">
+                    View Full Details
+                </button>
+                <form action="{{ url_for('student.apply_drive', drive_id=drive.id) }}" method="POST" class="d-inline">
+                    <button type="submit" class="btn btn-primary btn-sm rounded-pill w-100">Apply Now</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="modal fade" id="viewModal{{ drive.id }}" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content border-0 shadow">
+            <div class="modal-header border-0 bg-primary text-white">
+                <h5 class="modal-title fw-bold">{{ drive.job_title }}</h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body p-4">
+                <div class="row mb-3">
+                    <div class="col-6">
+                        <h6 class="fw-bold text-muted small text-uppercase">Hiring Company</h6>
+                        <p class="h6">{{ drive.recruiter.company_profile.company_name if drive.recruiter.company_profile else drive.recruiter.username }}</p>
+                    </div>
+                    <div class="col-6 text-end">
+                        <h6 class="fw-bold text-muted small text-uppercase">Salary Package</h6>
+                        <p class="h6 text-success fw-bold">{{ drive.ctc_package }} LPA</p>
+                    </div>
+                </div>
+                
+                <h6 class="fw-bold text-muted small text-uppercase">Role Description</h6>
+                <p class="small text-secondary">{{ drive.description }}</p>
+                
+                <h6 class="fw-bold text-muted small text-uppercase">Requirements</h6>
+                <p class="bg-light p-3 rounded border-start border-primary border-4 small">{{ drive.criteria }}</p>
+            </div>
+            <div class="modal-footer border-0">
+                <button type="button" class="btn btn-light" data-bs-dismiss="modal">Close</button>
+                <form action="{{ url_for('student.apply_drive', drive_id=drive.id) }}" method="POST">
+                    <button type="submit" class="btn btn-primary px-4">Apply for this Role</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endfor %}

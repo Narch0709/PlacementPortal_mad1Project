@@ -71,6 +71,7 @@ class Drive(db.Model):
     job_title = db.Column(db.String(150), nullable=False)
     description = db.Column(db.Text, nullable=False)
     criteria = db.Column(db.Text, nullable=False)
+    ctc_package = db.Column(db.Float, default=0.0)
     status = db.Column(db.String(15), nullable=False, default="Pending") 
     deadline = db.Column(db.DateTime)
 
@@ -89,14 +90,20 @@ class JobApplication(db.Model):
 
     __table_args__ = (db.UniqueConstraint("student_id", "drive_id", name="_student_drive_uc"),)
 
-class PlacementResult(db.Model):
-    __tablename__ = "final_placements"
+
+
+
+# In app/models.py
+
+class PlacementRecord(db.Model):
+    __tablename__ = 'placement_records'
     id = db.Column(db.Integer, primary_key=True)
-    student_id = db.Column(db.Integer, db.ForeignKey("portal_users.id"), nullable=False)
-    drive_id = db.Column(db.Integer, db.ForeignKey("recruitment_drives.id"), nullable=False)
+    student_id = db.Column(db.Integer, db.ForeignKey('portal_users.id'), nullable=False)
+    drive_id = db.Column(db.Integer, db.ForeignKey('recruitment_drives.id'), nullable=True)
     
-    student = db.relationship("User", foreign_keys=[student_id], backref="placement_info")
-    drive = db.relationship("Drive", foreign_keys=[drive_id])
-    
-    annual_ctc = db.Column(db.Float, nullable=False)
-    joining_date = db.Column(db.Date)
+    company_name = db.Column(db.String(100), nullable=False)
+    package_lpa = db.Column(db.Float, default=0.0)
+    placed_at = db.Column(db.DateTime, default=datetime.utcnow)
+
+    student = db.relationship('User', backref='placements')
+    drive = db.relationship('Drive', backref='placed_students')

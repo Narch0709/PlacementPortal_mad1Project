@@ -25,7 +25,7 @@ def dashboard():
     )
 
 
-@student.route("/apply/<int:drive_id>")
+@student.route("/apply/<int:drive_id>", methods=["POST"])
 @login_required
 def apply(drive_id):
     ensure_student()
@@ -44,6 +44,10 @@ def apply(drive_id):
     if existing_application:
         flash("You have already applied to this drive.")
         return redirect(url_for("student.dashboard"))
+    
+    if not current_user.student_profile or not current_user.student_profile.cgpa:
+        flash("Please complete your profile (CGPA, Skills) before applying.", "warning")
+        return redirect(url_for("student.profile"))
 
     new_application = JobApplication(
         student_id=current_user.id,
@@ -76,16 +80,16 @@ def history():
 @login_required
 def profile():
     ensure_student()
+    
+    # FIX: Get the profile object to pass to the template
+    profile = current_user.student_profile
 
     if request.method == "POST":
         full_name = request.form.get("full_name", "").strip()
         department = request.form.get("department", "").strip()
         skills = request.form.get("skills", "").strip()
-
         cgpa_input = request.form.get("cgpa", "").strip()
         grad_year_input = request.form.get("graduation_year", "").strip()
-        
-        
         ssc_input = request.form.get("ssc_percent", "").strip()
         hsc_input = request.form.get("hsc_percent", "").strip()
 
@@ -95,21 +99,21 @@ def profile():
             ssc_value = float(ssc_input) if ssc_input else 0.0
             hsc_value = float(hsc_input) if hsc_input else 0.0
         except ValueError:
-            flash("Invalid numeric input.")
+            flash("Invalid numeric input. Please enter numbers for CGPA and Percentages.", "danger")
             return redirect(url_for("student.profile"))
 
-        
-        current_user.student_profile.full_name = full_name
-        current_user.student_profile.department = department
-        current_user.student_profile.skills = skills
-        current_user.student_profile.cgpa = cgpa_value
-        current_user.student_profile.graduation_year = graduation_year_value
-        current_user.student_profile.ssc_percent = ssc_value
-        current_user.student_profile.hsc_percent = hsc_value
+        # Update the profile fields
+        profile.full_name = full_name
+        profile.department = department
+        profile.skills = skills
+        profile.cgpa = cgpa_value
+        profile.graduation_year = graduation_year_value
+        profile.ssc_percent = ssc_value
+        profile.hsc_percent = hsc_value
 
         db.session.commit()
-
-        flash("Profile updated.")
+        flash("Profile updated successfully! Recruiters can now see your latest details.", "success")
         return redirect(url_for("student.profile"))
 
-    return render_template("student/profile.html")
+    # FIX: Pass 'profile' to the template so your HTML can show the saved values
+    return render_template("student/profile.html", profile=profile)

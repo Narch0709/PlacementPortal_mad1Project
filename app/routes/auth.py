@@ -17,11 +17,13 @@ def register():
         role = request.form.get("role")
         display_name = request.form.get("display_name", "").strip()
         
-       
         register_number = request.form.get("register_number", "").strip()
         department = request.form.get("department", "")
 
-        
+        # --- ADDED: Capture these for Company Visibility ---
+        corporate_website = request.form.get("corporate_website", "").strip()
+        industry_type = request.form.get("industry_type", "").strip()
+
         if role == "Student" and not register_number:
             flash("Register Number is required for students.", "danger")
             return redirect(url_for("auth.register"))
@@ -30,7 +32,6 @@ def register():
             flash("Username already taken.", "warning")
             return redirect(url_for("auth.register"))
 
-        
         if role == "Student":
             if StudentProfile.query.filter_by(register_number=register_number).first():
                 flash("Register Number already exists.", "danger")
@@ -54,9 +55,12 @@ def register():
                     department=department           
                 )
             else:
+                # --- UPDATED: Passing the new fields into the Profile ---
                 new_profile = CompanyProfile(
                     user_id=new_user.id, 
-                    company_name=display_name
+                    company_name=display_name,
+                    corporate_website=corporate_website, # Added this
+                    industry_type=industry_type          # Added this
                 )
             
             db.session.add(new_profile)
