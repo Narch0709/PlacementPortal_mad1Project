@@ -7,9 +7,7 @@
                 <h4 class="mb-0 fw-bold text-primary">Academic Profile & Qualifications</h4>
             </div>
             <div class="card-body p-4">
-                <form method="POST">
-                    {% set profile = current_user.student_profile %}
-                    
+                <form method="POST" enctype="multipart/form-data">
                     <div class="row mb-3">
                         <div class="col-md-6">
                             <label class="form-label fw-bold">Full Name</label>
@@ -40,16 +38,51 @@
                         </div>
                     </div>
 
-                    <div class="mb-4">
+                    <div class="row mb-3">
+                        <div class="col-md-6">
+                            <label class="form-label fw-bold">SSC Percentage (%)</label>
+                            <input type="number" step="0.01" name="ssc_percent" class="form-control" 
+                                   value="{{ profile.ssc_percent if profile else '' }}" placeholder="10th grade %">
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label fw-bold">HSC Percentage (%)</label>
+                            <input type="number" step="0.01" name="hsc_percent" class="form-control" 
+                                   value="{{ profile.hsc_percent if profile else '' }}" placeholder="12th grade %">
+                        </div>
+                    </div>
+
+                    <div class="mb-3">
                         <label class="form-label fw-bold">Skills</label>
                         <textarea name="skills" class="form-control" rows="3" placeholder="Python, Flask, Java, SQL...">{{ profile.skills if profile else '' }}</textarea>
-                        <div class="form-text">List your technical skills separated by commas.</div>
+                    </div>
+
+                    <div class="mb-4">
+                        <label class="form-label fw-bold">Resume (PDF, DOC, DOCX)</label>
+                        <input type="file" name="resume" class="form-control mb-2">
+                        
+                        {# Logic to display the 'View' button if resume_path exists #}
+                        {% if profile and profile.resume_path %}
+                            <div class="p-3 border rounded bg-light d-flex align-items-center justify-content-between">
+                                <div>
+                                    <i class="bi bi-file-earmark-check text-success fs-4 me-2"></i>
+                                    <span class="fw-medium text-dark">Current: {{ profile.resume_path }}</span>
+                                </div>
+                                <a href="{{ url_for('static', filename='resumes/' + profile.resume_path) }}" 
+                                   class="btn btn-sm btn-primary shadow-sm" target="_blank">
+                                    View File
+                                </a>
+                            </div>
+                        {% else %}
+                            <div class="alert alert-warning py-2 small mb-0">
+                                <i class="bi bi-exclamation-triangle me-2"></i>No resume uploaded yet.
+                            </div>
+                        {% endif %}
                     </div>
 
                     <hr>
                     <div class="d-flex justify-content-between align-items-center">
                         <span class="text-muted small">Account Type: {{ current_user.role }}</span>
-                        <button type="submit" class="btn btn-primary px-5 rounded-pill">Save Profile</button>
+                        <button type="submit" class="btn btn-primary px-5 rounded-pill shadow-sm">Save Profile</button>
                     </div>
                 </form>
             </div>

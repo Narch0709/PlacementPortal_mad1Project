@@ -40,10 +40,13 @@ class User(db.Model, UserMixin):
 
 class StudentProfile(db.Model):
     __tablename__ = "student_details"
+
     id = db.Column(db.Integer, primary_key=True)
     user_id = db.Column(db.Integer, db.ForeignKey("portal_users.id"), nullable=False)
     register_number = db.Column(db.String(20), unique=True, nullable=False)
-    
+
+    resume_path = db.Column(db.String(255), nullable=True)
+
     full_name = db.Column(db.String(120))
     department = db.Column(db.String(80))
     cgpa = db.Column(db.Float)
@@ -93,7 +96,7 @@ class JobApplication(db.Model):
 
 
 
-# In app/models.py
+
 
 class PlacementRecord(db.Model):
     __tablename__ = 'placement_records'

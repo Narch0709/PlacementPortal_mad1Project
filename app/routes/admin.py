@@ -60,7 +60,7 @@ def pending_approvals():
     companies=pending_companies, 
     pending_drives=pending_drives)
 
-@admin.route("/approve-user/<int:user_id>", methods=["POST"])
+@admin.route("/approve-user/<int:user_id>", methods=["GET", "POST"])
 @login_required
 def approve_user(user_id):
     if current_user.role != "Admin":
@@ -73,7 +73,7 @@ def approve_user(user_id):
     flash(f"Account for {user.username} has been verified and approved.", "success")
     return redirect(url_for("admin.pending_approvals"))
 
-@admin.route("/reject-user/<int:user_id>", methods=["POST"])
+@admin.route("/reject-user/<int:user_id>", methods=["GET", "POST"])
 @login_required
 def reject_user(user_id):
     if current_user.role != "Admin":

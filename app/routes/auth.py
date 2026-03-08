@@ -20,7 +20,7 @@ def register():
         register_number = request.form.get("register_number", "").strip()
         department = request.form.get("department", "")
 
-        # --- ADDED: Capture these for Company Visibility ---
+        
         corporate_website = request.form.get("corporate_website", "").strip()
         industry_type = request.form.get("industry_type", "").strip()
 
@@ -55,12 +55,12 @@ def register():
                     department=department           
                 )
             else:
-                # --- UPDATED: Passing the new fields into the Profile ---
+                
                 new_profile = CompanyProfile(
                     user_id=new_user.id, 
                     company_name=display_name,
-                    corporate_website=corporate_website, # Added this
-                    industry_type=industry_type          # Added this
+                    corporate_website=corporate_website, 
+                    industry_type=industry_type          
                 )
             
             db.session.add(new_profile)

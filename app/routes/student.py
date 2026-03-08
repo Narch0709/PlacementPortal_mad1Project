@@ -1,5 +1,7 @@
-from flask import Blueprint, render_template, request, flash, redirect, url_for, abort
+import os
+from flask import Blueprint, render_template, request, flash, redirect, url_for, abort, current_app
 from flask_login import login_required, current_user
+from werkzeug.utils import secure_filename
 from app.models import Drive, JobApplication, db
 
 student = Blueprint("student", __name__)
@@ -80,9 +82,8 @@ def history():
 @login_required
 def profile():
     ensure_student()
-    
-    # FIX: Get the profile object to pass to the template
-    profile = current_user.student_profile
+    from app.models import StudentProfile
+    profile = StudentProfile.query.filter_by(user_id=current_user.id).first()
 
     if request.method == "POST":
         full_name = request.form.get("full_name", "").strip()
@@ -102,7 +103,7 @@ def profile():
             flash("Invalid numeric input. Please enter numbers for CGPA and Percentages.", "danger")
             return redirect(url_for("student.profile"))
 
-        # Update the profile fields
+        # Update basic info
         profile.full_name = full_name
         profile.department = department
         profile.skills = skills
@@ -111,9 +112,29 @@ def profile():
         profile.ssc_percent = ssc_value
         profile.hsc_percent = hsc_value
 
-        db.session.commit()
-        flash("Profile updated successfully! Recruiters can now see your latest details.", "success")
-        return redirect(url_for("student.profile"))
+        # Handle File Upload
+        if 'resume' in request.files:
+            file = request.files['resume']
 
-    # FIX: Pass 'profile' to the template so your HTML can show the saved values
+            if file and file.filename != '':
+                filename = secure_filename(f"user_{current_user.id}_{file.filename}")
+
+                upload_path = os.path.join(current_app.root_path, 'static', 'resumes')
+                if not os.path.exists(upload_path):
+                    os.makedirs(upload_path)
+
+                file.save(os.path.join(upload_path, filename))
+
+                # update resume only if new file uploaded
+                profile.resume_path = filename
+                print(f"DEBUG: Saved {filename} to database for user {current_user.id}") # Add this
+
+        db.session.commit()
+
+        # reload fresh profile from DB
+        profile = StudentProfile.query.filter_by(user_id=current_user.id).first()
+
+        flash("Profile updated successfully! Recruiters can now see your latest details.", "success")
+        return render_template("student/profile.html", profile=profile)
+
     return render_template("student/profile.html", profile=profile)
