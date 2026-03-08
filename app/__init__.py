@@ -2,7 +2,7 @@ from flask import Flask
 from flask_login import LoginManager
 from app.models import db
 import os
-
+from werkzeug.utils import secure_filename
 
 def create_app():
     app = Flask(__name__)
@@ -14,6 +14,15 @@ def create_app():
 
     app.config["SQLALCHEMY_DATABASE_URI"] = "sqlite:///placement.db"
     app.config["SQLALCHEMY_TRACK_MODIFICATIONS"] = False
+    app.config['UPLOAD_FOLDER'] = 'app/static/resumes'
+    app.config['MAX_CONTENT_LENGTH'] = 2 * 1024 * 1024  # Limit to 2MB
+    ALLOWED_EXTENSIONS = {'pdf', 'doc', 'docx'}
+    def allowed_file(filename):
+        return '.' in filename and filename.rsplit('.', 1)[1].lower() in ALLOWED_EXTENSIONS
+
+    
+    os.makedirs(app.config['UPLOAD_FOLDER'], exist_ok=True)
+        
 
     db.init_app(app)
 

@@ -103,7 +103,7 @@ def profile():
             flash("Invalid numeric input. Please enter numbers for CGPA and Percentages.", "danger")
             return redirect(url_for("student.profile"))
 
-        # Update basic info
+        
         profile.full_name = full_name
         profile.department = department
         profile.skills = skills
@@ -112,7 +112,7 @@ def profile():
         profile.ssc_percent = ssc_value
         profile.hsc_percent = hsc_value
 
-        # Handle File Upload
+        
         if 'resume' in request.files:
             file = request.files['resume']
 
@@ -125,13 +125,13 @@ def profile():
 
                 file.save(os.path.join(upload_path, filename))
 
-                # update resume only if new file uploaded
+                
                 profile.resume_path = filename
                 print(f"DEBUG: Saved {filename} to database for user {current_user.id}") # Add this
 
         db.session.commit()
 
-        # reload fresh profile from DB
+        
         profile = StudentProfile.query.filter_by(user_id=current_user.id).first()
 
         flash("Profile updated successfully! Recruiters can now see your latest details.", "success")
