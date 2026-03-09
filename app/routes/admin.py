@@ -144,6 +144,16 @@ def approve_drive(drive_id):
     flash(f"Drive for {drive.job_title} has been approved.", "success")
     return redirect(url_for("admin.pending_approvals"))
 
+@admin.route("/reject_drive/<int:drive_id>")
+@login_required
+@admin_required
+def reject_drive(drive_id):
+    drive = Drive.query.get_or_404(drive_id)
+    db.session.delete(drive)
+    db.session.commit()
+    flash(f"Drive for {drive.job_title} has been rejected and removed.", "warning")
+    return redirect(url_for("admin.pending_approvals"))
+
 
 @admin.route("/search", methods=["GET", "POST"])
 @login_required
