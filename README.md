@@ -8,14 +8,18 @@ Quick Run Steps (Windows PowerShell)
 pip install --upgrade pip
 pip install -r requirements.txt
 
-2) Create database (optional)
+2) Create database 
 python create_db.py
 
 3) Run the application
 python run.py
 
 4) Open in browser
-http://127.0.0.1:5000
+http://127.0.0.1:5000 
+
+5) Admin credentials
+username : admin_cell
+password : admin123
 
 
 Project Overview
