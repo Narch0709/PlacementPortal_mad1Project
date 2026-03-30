@@ -10,6 +10,7 @@ class User(db.Model, UserMixin):
     id = db.Column(db.Integer, primary_key=True)
     username = db.Column(db.String(100), unique=True, nullable=False)
     password = db.Column(db.String(255), nullable=False)
+
     
     role = db.Column(db.String(15), nullable=False, info={'choices': ['Admin', 'Student', 'Company']})
     
@@ -54,6 +55,8 @@ class StudentProfile(db.Model):
     hsc_percent = db.Column(db.Float)
     graduation_year = db.Column(db.Integer)
     skills = db.Column(db.Text)
+
+    phone =db.Column(db.String(12), nullable=True)
 
 class CompanyProfile(db.Model):
     __tablename__ = "company_details"

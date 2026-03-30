@@ -93,6 +93,8 @@ def profile():
         grad_year_input = request.form.get("graduation_year", "").strip()
         ssc_input = request.form.get("ssc_percent", "").strip()
         hsc_input = request.form.get("hsc_percent", "").strip()
+        phone = request.form.get("phone", "").strip()
+        
 
         try:
             cgpa_value = float(cgpa_input) if cgpa_input else 0.0
@@ -111,6 +113,7 @@ def profile():
         profile.graduation_year = graduation_year_value
         profile.ssc_percent = ssc_value
         profile.hsc_percent = hsc_value
+        profile.phone = phone
 
         
         if 'resume' in request.files:

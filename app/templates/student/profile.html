@@ -32,6 +32,11 @@
                                    value="{{ profile.cgpa if profile else '' }}" placeholder="e.g. 8.5">
                         </div>
                         <div class="col-md-6">
+                            <label class="form-label fw-bold">Phone</label>
+                            <input type="text" name="phone" class="form-control" 
+                                   value="{{ profile.phone if profile else '' }}" placeholder="phone number">
+                        </div>
+                        <div class="col-md-6">
                             <label class="form-label fw-bold">Graduation Year</label>
                             <input type="number" name="graduation_year" class="form-control" 
                                    value="{{ profile.graduation_year if profile else 2026 }}">
